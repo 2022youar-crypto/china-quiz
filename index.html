@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>월별 중국어 배우기</title>
+<style>
+  :root{
+    --bg:#f7f8fc;
+    --surface:#ffffff;
+    --surface-soft:#f1f4fb;
+    --text:#1f2937;
+    --muted:#6b7280;
+    --border:#d7deea;
+    --shadow:0 12px 28px rgba(15,23,42,.08);
+    --radius:20px;
+    --accent:#2563eb;
+    --accent-soft:#dbeafe;
+    --accent-strong:#1d4ed8;
+    --ok:#16a34a;
+    --ok-soft:#dcfce7;
+    --bad:#dc2626;
+    --bad-soft:#fee2e2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+  body{min-height:100vh;padding:max(14px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));}
+  .app{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .hero{padding:18px 16px;background:linear-gradient(145deg,var(--accent-soft),#fff 55%)}
+  .hero h1{margin:0 0 6px;font-size:1.55rem;line-height:1.25}
+  .hero p{margin:0;color:var(--muted);font-size:.96rem;line-height:1.5}
+  .badge-row,.chip-row,.grade-row,.mode-row,.action-row{display:flex;gap:8px;flex-wrap:wrap}
+  .section{padding:14px}
+  .section h2{margin:0 0 10px;font-size:1rem}
+  .section p.small{margin:0;color:var(--muted);font-size:.9rem;line-height:1.45}
+  button{font:inherit;border:none;cursor:pointer}
+  .grade-btn,.mode-btn,.chip,.ghost-btn,.primary-btn,.option-btn,.icon-btn{
+    border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);
+    padding:12px 14px;min-height:48px;transition:.15s transform,.15s background,.15s border-color,.15s box-shadow;
+  }
+  .grade-btn,.mode-btn{font-weight:700;flex:1 1 calc(33.333% - 8px);text-align:center}
+  .grade-btn:active,.mode-btn:active,.chip:active,.ghost-btn:active,.primary-btn:active,.option-btn:active,.icon-btn:active{transform:scale(.98)}
+  .grade-btn.active,.mode-btn.active,.chip.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 8px 18px color-mix(in srgb, var(--accent) 28%, transparent)}
+  .chip-row{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .chip{white-space:nowrap;padding:10px 13px;min-height:42px;background:var(--surface-soft);font-weight:700}
+  .chip.dim{opacity:.45;pointer-events:none}
+  .action-row button{flex:1}
+  .ghost-btn{background:var(--surface-soft);font-weight:700}
+  .primary-btn{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:800}
+  .status{padding:12px 14px;background:var(--surface-soft);border-radius:16px;border:1px dashed var(--border);font-size:.94rem;line-height:1.45}
+  .study-card{padding:18px 16px;text-align:center}
+  .month-label{display:inline-block;background:var(--accent-soft);color:var(--accent-strong);padding:6px 12px;border-radius:999px;font-size:.84rem;font-weight:800;margin-bottom:10px}
+  .hanzi{font-size:2rem;font-weight:900;line-height:1.2;margin:4px 0 8px}
+  .pinyin{font-size:1.1rem;font-weight:700;color:var(--accent-strong);margin-bottom:8px}
+  .meaning{font-size:1.05rem;font-weight:800;margin-bottom:6px}
+  .submeaning{font-size:.92rem;color:var(--muted);line-height:1.45;min-height:2.7em}
+  .study-actions{display:flex;gap:8px;margin-top:14px}
+  .study-actions button{flex:1}
+  .counter{text-align:center;color:var(--muted);font-size:.92rem;margin-top:8px}
+  .quiz-wrap,.golden-wrap{padding:16px}
+  .topline{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px;font-size:.92rem;color:var(--muted);font-weight:700}
+  .progress{height:10px;background:#e8edf7;border-radius:999px;overflow:hidden;margin-bottom:14px}
+  .bar{height:100%;width:0;background:var(--accent);transition:width .25s ease}
+  .question-card{padding:18px 16px;border-radius:18px;background:linear-gradient(180deg,#fff,var(--surface-soft));border:1px solid var(--border);text-align:center}
+  .q-label{font-size:.85rem;font-weight:800;color:var(--muted);margin-bottom:8px}
+  .q-main{font-size:1.6rem;font-weight:900;line-height:1.35;margin-bottom:10px}
+  .q-sub{font-size:1rem;color:var(--muted);margin-bottom:12px;line-height:1.45}
+  .option-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+  .option-btn{text-align:left;font-weight:800;padding:14px 14px;background:#fff}
+  .option-btn.correct{background:var(--ok-soft);border-color:var(--ok);color:#166534}
+  .option-btn.wrong{background:var(--bad-soft);border-color:var(--bad);color:#991b1b}
+  .option-btn:disabled{cursor:default}
+  .feedback{margin-top:12px;padding:12px 14px;border-radius:14px;font-weight:800;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--ok-soft);color:#166534}
+  .feedback.bad{background:var(--bad-soft);color:#991b1b}
+  .hidden{display:none !important}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--surface-soft);font-size:.88rem;font-weight:800;border:1px solid var(--border)}
+  .lang-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .lang-btn{padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:#fff;font-weight:800;min-height:42px}
+  .lang-btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-strong)}
+  .golden-stage{padding:18px 16px;border-radius:20px;background:radial-gradient(circle at top, color-mix(in srgb, var(--accent) 15%, white), white 60%);border:1px solid var(--border);text-align:center}
+  .gold-title{font-size:1.25rem;font-weight:900;margin-bottom:6px}
+  .gold-sub{color:var(--muted);font-size:.95rem;line-height:1.45;margin-bottom:12px}
+  .big-round{font-size:2.2rem;font-weight:900;color:var(--accent-strong);margin:4px 0 10px}
+  .life{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+  .life span{font-size:1.3rem}
+  .result-box{padding:18px 16px;text-align:center}
+  .result-box h3{margin:0 0 8px;font-size:1.35rem}
+  .result-score{font-size:2rem;font-weight:900;color:var(--accent-strong);margin:8px 0}
+  .result-text{color:var(--muted);line-height:1.5}
+  .footer-note{padding:0 8px 8px;text-align:center;color:var(--muted);font-size:.84rem;line-height:1.45}
+  .icon-btn{padding:10px 12px;background:#fff;font-weight:800}
+  @media (min-width:640px){
+    .option-grid{grid-template-columns:1fr 1fr}
+    .hero{padding:24px 22px}
+    .section{padding:18px}
+    .hanzi{font-size:2.35rem}
+    .q-main{font-size:1.9rem}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="panel hero">
+    <div class="badge-row">
+      <span class="pill" id="themeBadge">1학년 테마</span>
+      <span class="pill" id="selectionBadge">배우기 · 8월</span>
+    </div>
+    <h1>월별 중국어 배우기</h1>
+    <p>학년을 고르고, 월별로 배우고, 연습문제를 풀고, 골든벨까지 도전해 보세요.</p>
+  </section>
+
+  <section class="panel section">
+    <h2>1. 학년 선택</h2>
+    <div class="grade-row" id="gradeRow"></div>
+  </section>
+
+  <section class="panel section">
+    <h2>2. 활동 선택</h2>
+    <div class="mode-row" id="modeRow">
+      <button class="mode-btn active" data-mode="study">배우기</button>
+      <button class="mode-btn" data-mode="quiz">연습문제</button>
+      <button class="mode-btn" data-mode="golden">골든벨</button>
+    </div>
+    <p class="small" id="modeHelp">낱말과 표현을 차례대로 익혀 보세요.</p>
+  </section>
+
+  <section class="panel section">
+    <h2>3. 범위 선택</h2>
+    <div class="chip-row" id="rangeRow"></div>
+    <div class="status" id="rangeStatus"></div>
+  </section>
+
+  <section class="panel section" id="langPanel">
+    <h2>뜻 보기 언어</h2>
+    <div class="lang-tabs" id="langTabs"></div>
+    <p class="small">한국어 뜻을 다른 언어로도 확인할 수 있습니다.</p>
+  </section>
+
+  <section class="panel" id="studyPanel">
+    <div class="study-card">
+      <div class="month-label" id="studyMonth">8월 · 인사</div>
+      <div class="hanzi" id="studyHanzi">你好</div>
+      <div class="pinyin" id="studyPinyin">nǐ hǎo</div>
+      <div class="meaning" id="studyMeaning">안녕</div>
+      <div class="submeaning" id="studySubMeaning">중국어 인사 표현</div>
+      <div class="study-actions">
+        <button class="ghost-btn" id="speakBtn">🔊 듣기</button>
+        <button class="ghost-btn" id="prevBtn">← 이전</button>
+        <button class="primary-btn" id="nextBtn">다음 →</button>
+      </div>
+      <div class="counter" id="studyCounter">1 / 4</div>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="quizPanel">
+    <div class="quiz-wrap">
+      <div class="topline">
+        <span id="quizLabel">1 / 10 문제</span>
+        <span id="quizScore">점수 0</span>
+      </div>
+      <div class="progress"><div class="bar" id="quizBar"></div></div>
+      <div class="action-row" style="margin-bottom:12px">
+        <button class="ghost-btn" id="shuffleBtn">🔀 보기 섞기</button>
+        <button class="ghost-btn" id="restartQuizBtn">다시 시작</button>
+      </div>
+      <div class="question-card">
+        <div class="q-label" id="quizQLabel">문제 1</div>
+        <div class="q-main" id="quizPrompt">你好</div>
+        <div class="q-sub" id="quizPromptSub">아래에서 알맞은 뜻을 고르세요.</div>
+        <div class="option-grid" id="optionGrid"></div>
+        <div class="feedback" id="quizFeedback"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="goldenPanel">
+    <div class="golden-wrap">
+      <div class="golden-stage" id="goldenStage">
+        <div class="gold-title">골든벨 도전</div>
+        <div class="gold-sub" id="goldenSub">학기 범위를 고르고 시작하세요.</div>
+        <div class="big-round" id="goldenRound">ROUND 1</div>
+        <div class="life" id="lifeBox"></div>
+        <div class="question-card" style="margin-top:8px">
+          <div class="q-label" id="goldLabel">골든벨 문제 1</div>
+          <div class="q-main" id="goldPrompt">你好</div>
+          <div class="q-sub" id="goldPromptSub">뜻을 고르세요.</div>
+          <div class="option-grid" id="goldOptions"></div>
+          <div class="feedback" id="goldFeedback"></div>
+        </div>
+        <div class="action-row" style="margin-top:12px">
+          <button class="ghost-btn" id="goldRestartBtn">다시 도전</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">모바일에서도 한눈에 보이도록 구성했습니다. 학년별 테마 색이 달라져서 자기 학년 화면을 쉽게 찾을 수 있습니다.</div>
+</div>
+
+<script>
+const THEMES = {
+  1:{name:'1학년 테마',accent:'#ef4444',soft:'#fee2e2',strong:'#b91c1c'},
+  2:{name:'2학년 테마',accent:'#f59e0b',soft:'#fef3c7',strong:'#b45309'},
+  3:{name:'3학년 테마',accent:'#10b981',soft:'#d1fae5',strong:'#047857'},
+  4:{name:'4학년 테마',accent:'#3b82f6',soft:'#dbeafe',strong:'#1d4ed8'},
+  5:{name:'5학년 테마',accent:'#8b5cf6',soft:'#ede9fe',strong:'#6d28d9'},
+  6:{name:'6학년 테마',accent:'#ec4899',soft:'#fce7f3',strong:'#be185d'}
+};
+
+const GLOSS = {
+  ko: {
+    '안녕':'안녕','안녕하세요':'안녕하세요','여러분 안녕':'여러분 안녕','선생님 안녕하세요':'선생님 안녕하세요','감사합니다':'감사합니다','미안합니다':'미안합니다','별말씀을요':'별말씀을요','괜찮습니다':'괜찮습니다',
+    '할아버지':'할아버지','할머니':'할머니','아빠':'아빠','엄마':'엄마','형, 오빠':'형, 오빠','누나, 언니':'누나, 언니','남동생':'남동생','여동생':'여동생',
+    '사과':'사과','바나나':'바나나','오렌지':'오렌지','딸기':'딸기','포도':'포도','수박':'수박','배':'배','복숭아':'복숭아','파인애플':'파인애플',
+    '빨간색':'빨간색','파란색':'파란색','노란색':'노란색','초록색':'초록색','보라색':'보라색','검은색':'검은색','흰색':'흰색',
+    '머리':'머리','눈':'눈','코':'코','입':'입','귀':'귀','배':'배','이빨':'이빨','목구멍':'목구멍',
+    '중국':'중국','한국':'한국','미국':'미국','영국':'영국','호주':'호주','이탈리아':'이탈리아','프랑스':'프랑스','독일':'독일',
+    '강아지':'강아지','오리':'오리','고양이':'고양이','소':'소','닭':'닭','호랑이':'호랑이','돼지':'돼지','양':'양',
+    '오늘은 몇 월 며칠이에요?':'오늘은 몇 월 며칠이에요?','오늘은 ○월 ○일이야':'오늘은 ○월 ○일이야','너 이름이 뭐니?':'너 이름이 뭐니?','내 이름은 ○○○야':'내 이름은 ○○○야',
+    '너는 몇 살이니?':'너는 몇 살이니?','나는 ○○살이야':'나는 ○○살이야','너희 가족은 몇 명이니?':'너희 가족은 몇 명이니?','우리 가족은 ○명 이야':'우리 가족은 ○명 이야',
+    '너 어떤 과일 좋아하니?':'너 어떤 과일 좋아하니?','나는 ○○과일 좋아해':'나는 ○○과일 좋아해','너 어떤 색깔 좋아하니?':'너 어떤 색깔 좋아하니?','나는 ○○색깔 좋아해':'나는 ○○색깔 좋아해',
+    '나는 ○○가 아파요':'나는 ○○가 아파요','나는 ○○ 사람이야':'나는 ○○ 사람이야','너희 집에 어떤 동물 키우니?':'너희 집에 어떤 동물 키우니?','우리 집에 ○○동물 키워':'우리 집에 ○○동물 키워',
+    '숫자 1부터 10까지':'숫자 1부터 10까지','숫자 1부터 100까지':'숫자 1부터 100까지','요일 말하기':'요일 말하기'
+  },
+  vi: {
+    '안녕':'xin chào','안녕하세요':'xin chào / kính chào','여러분 안녕':'chào các bạn','선생님 안녕하세요':'chào thầy/cô','감사합니다':'cảm ơn','미안합니다':'xin lỗi','별말씀을요':'không có gì','괜찮습니다':'không sao',
+    '할아버지':'ông','할머니':'bà','아빠':'bố','엄마':'mẹ','형, 오빠':'anh trai / anh','누나, 언니':'chị gái / chị','남동생':'em trai','여동생':'em gái',
+    '사과':'quả táo','바나나':'chuối','오렌지':'cam','딸기':'dâu tây','포도':'nho','수박':'dưa hấu','배':'lê','복숭아':'đào','파인애플':'dứa',
+    '빨간색':'màu đỏ','파란색':'màu xanh dương','노란색':'màu vàng','초록색':'màu xanh lá','보라색':'màu tím','검은색':'màu đen','흰색':'màu trắng',
+    '머리':'đầu','눈':'mắt','코':'mũi','입':'miệng','귀':'tai','배':'bụng','이빨':'răng','목구멍':'cổ họng',
+    '중국':'Trung Quốc','한국':'Hàn Quốc','미국':'Mỹ','영국':'Anh','호주':'Úc','이탈리아':'Ý','프랑스':'Pháp','독일':'Đức',
+    '강아지':'chó con','오리':'vịt','고양이':'mèo','소':'bò','닭':'gà','호랑이':'hổ','돼지':'lợn','양':'cừu',
+    '오늘은 몇 월 며칠이에요?':'Hôm nay là ngày mấy tháng mấy?','오늘은 ○월 ○일이야':'Hôm nay là ngày ○ tháng ○.','너 이름이 뭐니?':'Bạn tên là gì?','내 이름은 ○○○야':'Tên tôi là ○○○.',
+    '너는 몇 살이니?':'Bạn mấy tuổi?','나는 ○○살이야':'Tôi ○○ tuổi.','너희 가족은 몇 명이니?':'Gia đình bạn có mấy người?','우리 가족은 ○명 이야':'Gia đình tôi có ○ người.',
+    '너 어떤 과일 좋아하니?':'Bạn thích quả gì?','나는 ○○과일 좋아해':'Tôi thích quả ○○.','너 어떤 색깔 좋아하니?':'Bạn thích màu gì?','나는 ○○색깔 좋아해':'Tôi thích màu ○○.',
+    '나는 ○○가 아파요':'Tôi bị đau ○○.','나는 ○○ 사람이야':'Tôi là người ○○.','너희 집에 어떤 동물 키우니?':'Nhà bạn nuôi con vật gì?','우리 집에 ○○동물 키워':'Nhà tôi nuôi ○○.',
+    '숫자 1부터 10까지':'Số từ 1 đến 10','숫자 1부터 100까지':'Số từ 1 đến 100','요일 말하기':'Nói các thứ trong tuần'
+  },
+  ru: {
+    '안녕':'привет','안녕하세요':'здравствуйте','여러분 안녕':'здравствуйте, ребята','선생님 안녕하세요':'здравствуйте, учитель','감사합니다':'спасибо','미안합니다':'извините','별말씀을요':'не за что','괜찮습니다':'всё в порядке',
+    '할아버지':'дедушка','할머니':'бабушка','아빠':'папа','엄마':'мама','형, 오빠':'старший брат','누나, 언니':'старшая сестра','남동생':'младший брат','여동생':'младшая сестра',
+    '사과':'яблоко','바나나':'банан','오렌지':'апельсин','딸기':'клубника','포도':'виноград','수박':'арбуз','배':'груша','복숭아':'персик','파인애플':'ананас',
+    '빨간색':'красный','파란색':'синий','노란색':'жёлтый','초록색':'зелёный','보라색':'фиолетовый','검은색':'чёрный','흰색':'белый',
+    '머리':'голова','눈':'глаза','코':'нос','입':'рот','귀':'уши','배':'живот','이빨':'зубы','목구멍':'горло',
+    '중국':'Китай','한국':'Корея','미국':'США','영국':'Великобритания','호주':'Австралия','이탈리아':'Италия','프랑스':'Франция','독일':'Германия',
+    '강아지':'щенок','오리':'утка','고양이':'кошка','소':'корова','닭':'курица','호랑이':'тигр','돼지':'свинья','양':'овца',
+    '오늘은 몇 월 며칠이에요?':'Какое сегодня число?','오늘은 ○월 ○일이야':'Сегодня ○ число ○ месяца.','너 이름이 뭐니?':'Как тебя зовут?','내 이름은 ○○○야':'Меня зовут ○○○.',
+    '너는 몇 살이니?':'Сколько тебе лет?','나는 ○○살이야':'Мне ○○ лет.','너희 가족은 몇 명이니?':'Сколько человек в твоей семье?','우리 가족은 ○명 이야':'В моей семье ○ человек.',
+    '너 어떤 과일 좋아하니?':'Какой фрукт ты любишь?','나는 ○○과일 좋아해':'Я люблю ○○.','너 어떤 색깔 좋아하니?':'Какой цвет ты любишь?','나는 ○○색깔 좋아해':'Мне нравится ○○ цвет.',
+    '나는 ○○가 아파요':'У меня болит ○○.','나는 ○○ 사람이야':'Я из ○○.','너희 집에 어떤 동물 키우니?':'Какое животное вы держите дома?','우리 집에 ○○동물 키워':'У нас дома есть ○○.',
+    '숫자 1부터 10까지':'Числа от 1 до 10','숫자 1부터 100까지':'Числа от 1 до 100','요일 말하기':'Дни недели'
+  }
+};
+
+const DATA = {
+  1: {
+    months: {
+      '8월': {topic:'인사', items:[
+        {hanzi:'你好', pinyin:'nǐ hǎo', meaning:'안녕', note:'친구에게 가볍게 인사할 때 써요.'},
+        {hanzi:'您好', pinyin:'nín hǎo', meaning:'안녕하세요', note:'공손한 인사예요.'},
+        {hanzi:'大家好', pinyin:'dàjiā hǎo', meaning:'여러분 안녕', note:'여럿에게 인사할 때 써요.'},
+        {hanzi:'老师好', pinyin:'lǎoshī hǎo', meaning:'선생님 안녕하세요', note:'선생님께 하는 인사예요.'}
+      ]},
+      '9월': {topic:'숫자 · 가족', items:[
+        {hanzi:'一~十', pinyin:'yī ~ shí', meaning:'숫자 1부터 10까지', note:'손가락 표현과 함께 익혀요.'},
+        {hanzi:'爷爷', pinyin:'yéye', meaning:'할아버지', note:'가족 이름이에요.'},
+        {hanzi:'奶奶', pinyin:'nǎinai', meaning:'할머니', note:'가족 이름이에요.'},
+        {hanzi:'爸爸', pinyin:'bàba', meaning:'아빠', note:'가족 이름이에요.'},
+        {hanzi:'妈妈', pinyin:'māma', meaning:'엄마', note:'가족 이름이에요.'},
+        {hanzi:'哥哥', pinyin:'gēge', meaning:'형, 오빠', note:'가족 이름이에요.'},
+        {hanzi:'姐姐', pinyin:'jiějie', meaning:'누나, 언니', note:'가족 이름이에요.'},
+        {hanzi:'弟弟', pinyin:'dìdi', meaning:'남동생', note:'가족 이름이에요.'},
+        {hanzi:'妹妹', pinyin:'mèimei', meaning:'여동생', note:'가족 이름이에요.'}
+      ]},
+      '10월': {topic:'과일 · 색깔', items:[
+        {hanzi:'苹果', pinyin:'píng guǒ', meaning:'사과', note:'과일 이름이에요.'},
+        {hanzi:'香蕉', pinyin:'xiāng jiāo', meaning:'바나나', note:'과일 이름이에요.'},
+        {hanzi:'橙子', pinyin:'chéng zi', meaning:'오렌지', note:'과일 이름이에요.'},
+        {hanzi:'草莓', pinyin:'cǎo méi', meaning:'딸기', note:'과일 이름이에요.'},
+        {hanzi:'葡萄', pinyin:'pú táo', meaning:'포도', note:'과일 이름이에요.'},
+        {hanzi:'西瓜', pinyin:'xī guā', meaning:'수박', note:'과일 이름이에요.'},
+        {hanzi:'梨', pinyin:'lí', meaning:'배', note:'과일 이름이에요.'},
+        {hanzi:'桃子', pinyin:'táo zi', meaning:'복숭아', note:'과일 이름이에요.'},
+        {hanzi:'菠萝', pinyin:'bōluó', meaning:'파인애플', note:'과일 이름이에요.'},
+        {hanzi:'红色', pinyin:'hóng sè', meaning:'빨간색', note:'색깔 이름이에요.'},
+        {hanzi:'蓝色', pinyin:'lán sè', meaning:'파란색', note:'색깔 이름이에요.'},
+        {hanzi:'黄色', pinyin:'huáng sè', meaning:'노란색', note:'색깔 이름이에요.'},
+        {hanzi:'绿色', pinyin:'lǜ sè', meaning:'초록색', note:'색깔 이름이에요.'},
+        {hanzi:'紫色', pinyin:'zǐ sè', meaning:'보라색', note:'색깔 이름이에요.'},
+        {hanzi:'黑色', pinyin:'hēi sè', meaning:'검은색', note:'색깔 이름이에요.'},
+        {hanzi:'白色', pinyin:'bái sè', meaning:'흰색', note:'색깔 이름이에요.'}
+      ]},
+      '11월': {topic:'신체 · 나라', items:[
+        {hanzi:'头', pinyin:'tóu', meaning:'머리', note:'몸 이름이에요.'},
+        {hanzi:'眼睛', pinyin:'yǎn jing', meaning:'눈', note:'몸 이름이에요.'},
+        {hanzi:'鼻子', pinyin:'bí zi', meaning:'코', note:'몸 이름이에요.'},
+        {hanzi:'嘴', pinyin:'zuǐ', meaning:'입', note:'몸 이름이에요.'},
+        {hanzi:'耳朵', pinyin:'ěr duo', meaning:'귀', note:'몸 이름이에요.'},
+        {hanzi:'肚子', pinyin:'dùzi', meaning:'배', note:'몸 이름이에요.'},
+        {hanzi:'牙', pinyin:'yá', meaning:'이빨', note:'몸 이름이에요.'},
+        {hanzi:'嗓子', pinyin:'sǎngzi', meaning:'목구멍', note:'몸 이름이에요.'},
+        {hanzi:'我○○疼', pinyin:'wǒ ○○ téng', meaning:'나는 ○○가 아파요', note:'아픈 곳을 말할 수 있어요.'},
+        {hanzi:'中国', pinyin:'zhōng guó', meaning:'중국', note:'나라 이름이에요.'},
+        {hanzi:'韩国', pinyin:'hán guó', meaning:'한국', note:'나라 이름이에요.'},
+        {hanzi:'美国', pinyin:'měi guó', meaning:'미국', note:'나라 이름이에요.'},
+        {hanzi:'英国', pinyin:'yīng guó', meaning:'영국', note:'나라 이름이에요.'},
+        {hanzi:'澳大利亚', pinyin:'àodàlìyà', meaning:'호주', note:'나라 이름이에요.'},
+        {hanzi:'意大利', pinyin:'yìdàlì', meaning:'이탈리아', note:'나라 이름이에요.'},
+        {hanzi:'法国', pinyin:'fǎ guó', meaning:'프랑스', note:'나라 이름이에요.'},
+        {hanzi:'德国', pinyin:'dé guó', meaning:'독일', note:'나라 이름이에요.'}
+      ]},
+      '12월': {topic:'동물', items:[
+        {hanzi:'狗', pinyin:'gǒu', meaning:'강아지', note:'동물 이름이에요.'},
+        {hanzi:'鸭', pinyin:'yā', meaning:'오리', note:'동물 이름이에요.'},
+        {hanzi:'猫', pinyin:'māo', meaning:'고양이', note:'동물 이름이에요.'},
+        {hanzi:'牛', pinyin:'niú', meaning:'소', note:'동물 이름이에요.'},
+        {hanzi:'鸡', pinyin:'jī', meaning:'닭', note:'동물 이름이에요.'},
+        {hanzi:'老虎', pinyin:'lǎohǔ', meaning:'호랑이', note:'동물 이름이에요.'},
+        {hanzi:'猪', pinyin:'zhū', meaning:'돼지', note:'동물 이름이에요.'},
+        {hanzi:'羊', pinyin:'yáng', meaning:'양', note:'동물 이름이에요.'}
+      ]}
+    },
+    semester1: [],
+    semester2: ['8월','9월','10월','11월','12월']
+  },
+  2: {
+    months: {
+      '3월': {topic:'인사 · 소개', items:[
+        {hanzi:'你好', pinyin:'nǐ hǎo', meaning:'안녕', note:'친구에게 인사해요.'},
+        {hanzi:'您好', pinyin:'nín hǎo', meaning:'안녕하세요', note:'공손한 인사예요.'},
+        {hanzi:'大家好', pinyin:'dàjiā hǎo', meaning:'여러분 안녕', note:'여럿에게 하는 인사예요.'},
+        {hanzi:'老师好', pinyin:'lǎoshī hǎo', meaning:'선생님 안녕하세요', note:'선생님께 인사해요.'},
+        {hanzi:'谢谢', pinyin:'xièxie', meaning:'감사합니다', note:'고마움을 말해요.'},
+        {hanzi:'对不起', pinyin:'duìbuqǐ', meaning:'미안합니다', note:'사과할 때 써요.'},
+        {hanzi:'不客气', pinyin:'búkèqi', meaning:'별말씀을요', note:'감사 인사에 답해요.'},
+        {hanzi:'没关系', pinyin:'méiguānxi', meaning:'괜찮습니다', note:'사과를 받아줄 때 써요.'},
+        {hanzi:'你叫什么名字？', pinyin:'nǐ jiào shénme míngzi?', meaning:'너 이름이 뭐니?', note:'이름을 물어보는 표현이에요.'},
+        {hanzi:'我叫○○○', pinyin:'wǒ jiào ○○○', meaning:'내 이름은 ○○○야', note:'자기소개를 할 수 있어요.'}
+      ]},
+      '4월': {topic:'숫자 · 요일 · 가족', items:[
+        {hanzi:'一~一百', pinyin:'yī ~ yì bǎi', meaning:'숫자 1부터 100까지', note:'숫자를 읽어 봐요.'},
+        {hanzi:'今天几月几号？', pinyin:'jīn tiān jǐ yuè jǐ hào?', meaning:'오늘은 몇 월 며칠이에요?', note:'날짜를 묻는 표현이에요.'},
+        {hanzi:'今天○月○号', pinyin:'jīn tiān ○ yuè ○ hào', meaning:'오늘은 ○월 ○일이야', note:'날짜를 말하는 표현이에요.'},
+        {hanzi:'星期', pinyin:'xīngqī', meaning:'요일 말하기', note:'요일을 함께 익혀요.'},
+        {hanzi:'爷爷', pinyin:'yéye', meaning:'할아버지', note:'가족 이름이에요.'},
+        {hanzi:'奶奶', pinyin:'nǎinai', meaning:'할머니', note:'가족 이름이에요.'},
+        {hanzi:'爸爸', pinyin:'bàba', meaning:'아빠', note:'가족 이름이에요.'},
+        {hanzi:'妈妈', pinyin:'māma', meaning:'엄마', note:'가족 이름이에요.'},
+        {hanzi:'哥哥', pinyin:'gēge', meaning:'형, 오빠', note:'가족 이름이에요.'},
+        {hanzi:'姐姐', pinyin:'jiějie', meaning:'누나, 언니', note:'가족 이름이에요.'},
+        {hanzi:'弟弟', pinyin:'dìdi', meaning:'남동생', note:'가족 이름이에요.'},
+        {hanzi:'妹妹', pinyin:'mèimei', meaning:'여동생', note:'가족 이름이에요.'}
+      ]},
+      '5월': {topic:'과일 · 색깔', items:[
+        {hanzi:'苹果', pinyin:'píng guǒ', meaning:'사과', note:'과일 이름이에요.'},
+        {hanzi:'香蕉', pinyin:'xiāng jiāo', meaning:'바나나', note:'과일 이름이에요.'},
+        {hanzi:'橙子', pinyin:'chéng zi', meaning:'오렌지', note:'과일 이름이에요.'},
+        {hanzi:'草莓', pinyin:'cǎo méi', meaning:'딸기', note:'과일 이름이에요.'},
+        {hanzi:'葡萄', pinyin:'pú táo', meaning:'포도', note:'과일 이름이에요.'},
+        {hanzi:'西瓜', pinyin:'xī guā', meaning:'수박', note:'과일 이름이에요.'},
+        {hanzi:'梨', pinyin:'lí', meaning:'배', note:'과일 이름이에요.'},
+        {hanzi:'桃子', pinyin:'táo zi', meaning:'복숭아', note:'과일 이름이에요.'},
+        {hanzi:'菠萝', pinyin:'bōluó', meaning:'파인애플', note:'과일 이름이에요.'},
+        {hanzi:'红色', pinyin:'hóng sè', meaning:'빨간색', note:'색깔 이름이에요.'},
+        {hanzi:'蓝色', pinyin:'lán sè', meaning:'파란색', note:'색깔 이름이에요.'},
+        {hanzi:'黄色', pinyin:'huáng sè', meaning:'노란색', note:'색깔 이름이에요.'},
+        {hanzi:'绿色', pinyin:'lǜ sè', meaning:'초록색', note:'색깔 이름이에요.'},
+        {hanzi:'紫色', pinyin:'zǐ sè', meaning:'보라색', note:'색깔 이름이에요.'},
+        {hanzi:'黑色', pinyin:'hēi sè', meaning:'검은색', note:'색깔 이름이에요.'},
+        {hanzi:'白色', pinyin:'bái sè', meaning:'흰색', note:'색깔 이름이에요.'}
+      ]},
+      '6월': {topic:'신체 · 나라', items:[
+        {hanzi:'头', pinyin:'tóu', meaning:'머리', note:'몸 이름이에요.'},
+        {hanzi:'眼睛', pinyin:'yǎn jing', meaning:'눈', note:'몸 이름이에요.'},
+        {hanzi:'鼻子', pinyin:'bí zi', meaning:'코', note:'몸 이름이에요.'},
+        {hanzi:'嘴', pinyin:'zuǐ', meaning:'입', note:'몸 이름이에요.'},
+        {hanzi:'耳朵', pinyin:'ěr duo', meaning:'귀', note:'몸 이름이에요.'},
+        {hanzi:'肚子', pinyin:'dùzi', meaning:'배', note:'몸 이름이에요.'},
+        {hanzi:'牙', pinyin:'yá', meaning:'이빨', note:'몸 이름이에요.'},
+        {hanzi:'嗓子', pinyin:'sǎngzi', meaning:'목구멍', note:'몸 이름이에요.'},
+        {hanzi:'我○○疼', pinyin:'wǒ ○○ téng', meaning:'나는 ○○가 아파요', note:'아픈 곳을 말할 수 있어요.'},
+        {hanzi:'中国', pinyin:'zhōng guó', meaning:'중국', note:'나라 이름이에요.'},
+        {hanzi:'韩国', pinyin:'hán guó', meaning:'한국', note:'나라 이름이에요.'},
+        {hanzi:'美国', pinyin:'měi guó', meaning:'미국', note:'나라 이름이에요.'},
+        {hanzi:'英国', pinyin:'yīng guó', meaning:'영국', note:'나라 이름이에요.'},
+        {hanzi:'澳大利亚', pinyin:'àodàlìyà', meaning:'호주', note:'나라 이름이에요.'},
+        {hanzi:'意大利', pinyin:'yìdàlì', meaning:'이탈리아', note:'나라 이름이에요.'},
+        {hanzi:'法国', pinyin:'fǎ guó', meaning:'프랑스', note:'나라 이름이에요.'},
+        {hanzi:'德国', pinyin:'dé guó', meaning:'독일', note:'나라 이름이에요.'}
+      ]},
+      '7월': {topic:'동물', items:[
+        {hanzi:'狗', pinyin:'gǒu', meaning:'강아지', note:'동물 이름이에요.'},
+        {hanzi:'鸭', pinyin:'yā', meaning:'오리', note:'동물 이름이에요.'},
+        {hanzi:'猫', pinyin:'māo', meaning:'고양이', note:'동물 이름이에요.'},
+        {hanzi:'牛', pinyin:'niú', meaning:'소', note:'동물 이름이에요.'},
+        {hanzi:'鸡', pinyin:'jī', meaning:'닭', note:'동물 이름이에요.'},
+        {hanzi:'老虎', pinyin:'lǎohǔ', meaning:'호랑이', note:'동물 이름이에요.'},
+        {hanzi:'猪', pinyin:'zhū', meaning:'돼지', note:'동물 이름이에요.'},
+        {hanzi:'羊', pinyin:'yáng', meaning:'양', note:'동물 이름이에요.'}
+      ]}
+    },
+    semester1:['3월','4월','5월','6월','7월'],
+    semester2:[]
+  },
+  3: {}, 4: {}, 5: {}, 6: {}
+};
+
+const upperCommon = {
+  months: {
+    '3월': {topic:'인사 · 소개', items:[
+      {hanzi:'你好', pinyin:'nǐ hǎo', meaning:'안녕', note:'친구에게 인사해요.'},
+      {hanzi:'您好', pinyin:'nín hǎo', meaning:'안녕하세요', note:'공손한 인사예요.'},
+      {hanzi:'大家好', pinyin:'dàjiā hǎo', meaning:'여러분 안녕', note:'여럿에게 하는 인사예요.'},
+      {hanzi:'老师好', pinyin:'lǎoshī hǎo', meaning:'선생님 안녕하세요', note:'선생님께 인사해요.'},
+      {hanzi:'谢谢', pinyin:'xièxie', meaning:'감사합니다', note:'고마움을 말해요.'},
+      {hanzi:'对不起', pinyin:'duìbuqǐ', meaning:'미안합니다', note:'사과할 때 써요.'},
+      {hanzi:'不客气', pinyin:'búkèqi', meaning:'별말씀을요', note:'감사 인사에 답해요.'},
+      {hanzi:'没关系', pinyin:'méiguānxi', meaning:'괜찮습니다', note:'사과를 받아줄 때 써요.'},
+      {hanzi:'你叫什么名字？', pinyin:'nǐ jiào shénme míngzi?', meaning:'너 이름이 뭐니?', note:'이름을 물어보는 표현이에요.'},
+      {hanzi:'我叫○○○', pinyin:'wǒ jiào ○○○', meaning:'내 이름은 ○○○야', note:'자기소개를 할 수 있어요.'}
+    ]},
+    '4월': {topic:'숫자 · 요일 · 나이', items:[
+      {hanzi:'一~一百', pinyin:'yī ~ yì bǎi', meaning:'숫자 1부터 100까지', note:'1~10은 한자로도 써 봐요.'},
+      {hanzi:'今天几月几号？', pinyin:'jīn tiān jǐ yuè jǐ hào?', meaning:'오늘은 몇 월 며칠이에요?', note:'날짜를 묻는 표현이에요.'},
+      {hanzi:'今天○月○号', pinyin:'jīn tiān ○ yuè ○ hào', meaning:'오늘은 ○월 ○일이야', note:'날짜를 말하는 표현이에요.'},
+      {hanzi:'星期', pinyin:'xīngqī', meaning:'요일 말하기', note:'요일을 말해 봐요.'},
+      {hanzi:'你几岁？/ 你多大？', pinyin:'nǐ jǐ suì? / nǐ duō dà?', meaning:'너는 몇 살이니?', note:'나이를 묻는 표현이에요.'},
+      {hanzi:'我○○岁', pinyin:'wǒ ○○ suì', meaning:'나는 ○○살이야', note:'나이를 말해 봐요.'}
+    ]},
+    '5월': {topic:'가족 · 과일', items:[
+      {hanzi:'爷爷', pinyin:'yéye', meaning:'할아버지', note:'가족 이름이에요.'},
+      {hanzi:'奶奶', pinyin:'nǎinai', meaning:'할머니', note:'가족 이름이에요.'},
+      {hanzi:'爸爸', pinyin:'bàba', meaning:'아빠', note:'가족 이름이에요.'},
+      {hanzi:'妈妈', pinyin:'māma', meaning:'엄마', note:'가족 이름이에요.'},
+      {hanzi:'哥哥', pinyin:'gēge', meaning:'형, 오빠', note:'가족 이름이에요.'},
+      {hanzi:'姐姐', pinyin:'jiějie', meaning:'누나, 언니', note:'가족 이름이에요.'},
+      {hanzi:'弟弟', pinyin:'dìdi', meaning:'남동생', note:'가족 이름이에요.'},
+      {hanzi:'妹妹', pinyin:'mèimei', meaning:'여동생', note:'가족 이름이에요.'},
+      {hanzi:'你家有几口人？', pinyin:'nǐ jiā yǒu jǐ kǒu rén?', meaning:'너희 가족은 몇 명이니?', note:'가족 수를 물어봐요.'},
+      {hanzi:'我家有○口人', pinyin:'wǒ jiā yǒu ○ kǒu rén', meaning:'우리 가족은 ○명 이야', note:'가족 수를 말해요.'},
+      {hanzi:'苹果', pinyin:'píng guǒ', meaning:'사과', note:'과일 이름이에요.'},
+      {hanzi:'香蕉', pinyin:'xiāng jiāo', meaning:'바나나', note:'과일 이름이에요.'},
+      {hanzi:'橙子', pinyin:'chéng zi', meaning:'오렌지', note:'과일 이름이에요.'},
+      {hanzi:'草莓', pinyin:'cǎo méi', meaning:'딸기', note:'과일 이름이에요.'},
+      {hanzi:'葡萄', pinyin:'pú táo', meaning:'포도', note:'과일 이름이에요.'},
+      {hanzi:'西瓜', pinyin:'xī guā', meaning:'수박', note:'과일 이름이에요.'},
+      {hanzi:'梨', pinyin:'lí', meaning:'배', note:'과일 이름이에요.'},
+      {hanzi:'桃子', pinyin:'táo zi', meaning:'복숭아', note:'과일 이름이에요.'},
+      {hanzi:'菠萝', pinyin:'bōluó', meaning:'파인애플', note:'과일 이름이에요.'},
+      {hanzi:'你喜欢什么水果？', pinyin:'nǐ xǐhuan shénme shuǐguǒ?', meaning:'너 어떤 과일 좋아하니?', note:'좋아하는 과일을 물어봐요.'},
+      {hanzi:'我喜欢○○', pinyin:'wǒ xǐhuan ○○', meaning:'나는 ○○과일 좋아해', note:'좋아하는 과일을 말해요.'}
+    ]},
+    '6월': {topic:'색깔 · 신체', items:[
+      {hanzi:'红色', pinyin:'hóng sè', meaning:'빨간색', note:'색깔 이름이에요.'},
+      {hanzi:'蓝色', pinyin:'lán sè', meaning:'파란색', note:'색깔 이름이에요.'},
+      {hanzi:'黄色', pinyin:'huáng sè', meaning:'노란색', note:'색깔 이름이에요.'},
+      {hanzi:'绿色', pinyin:'lǜ sè', meaning:'초록색', note:'색깔 이름이에요.'},
+      {hanzi:'紫色', pinyin:'zǐ sè', meaning:'보라색', note:'색깔 이름이에요.'},
+      {hanzi:'黑色', pinyin:'hēi sè', meaning:'검은색', note:'색깔 이름이에요.'},
+      {hanzi:'白色', pinyin:'bái sè', meaning:'흰색', note:'색깔 이름이에요.'},
+      {hanzi:'你喜欢什么颜色？', pinyin:'nǐ xǐhuan shénme yánsè?', meaning:'너 어떤 색깔 좋아하니?', note:'좋아하는 색을 물어봐요.'},
+      {hanzi:'我喜欢○○', pinyin:'wǒ xǐhuan ○○', meaning:'나는 ○○색깔 좋아해', note:'좋아하는 색을 말해요.'},
+      {hanzi:'头', pinyin:'tóu', meaning:'머리', note:'몸 이름이에요.'},
+      {hanzi:'眼睛', pinyin:'yǎn jing', meaning:'눈', note:'몸 이름이에요.'},
+      {hanzi:'鼻子', pinyin:'bí zi', meaning:'코', note:'몸 이름이에요.'},
+      {hanzi:'嘴', pinyin:'zuǐ', meaning:'입', note:'몸 이름이에요.'},
+      {hanzi:'耳朵', pinyin:'ěr duo', meaning:'귀', note:'몸 이름이에요.'},
+      {hanzi:'肚子', pinyin:'dùzi', meaning:'배', note:'몸 이름이에요.'},
+      {hanzi:'牙', pinyin:'yá', meaning:'이빨', note:'몸 이름이에요.'},
+      {hanzi:'嗓子', pinyin:'sǎngzi', meaning:'목구멍', note:'몸 이름이에요.'},
+      {hanzi:'我○○疼', pinyin:'wǒ ○○ téng', meaning:'나는 ○○가 아파요', note:'아픈 곳을 말할 수 있어요.'}
+    ]},
+    '7월': {topic:'나라 · 동물', items:[
+      {hanzi:'中国', pinyin:'zhōng guó', meaning:'중국', note:'나라 이름이에요.'},
+      {hanzi:'韩国', pinyin:'hán guó', meaning:'한국', note:'나라 이름이에요.'},
+      {hanzi:'美国', pinyin:'měi guó', meaning:'미국', note:'나라 이름이에요.'},
+      {hanzi:'英国', pinyin:'yīng guó', meaning:'영국', note:'나라 이름이에요.'},
+      {hanzi:'澳大利亚', pinyin:'àodàlìyà', meaning:'호주', note:'나라 이름이에요.'},
+      {hanzi:'意大利', pinyin:'yìdàlì', meaning:'이탈리아', note:'나라 이름이에요.'},
+      {hanzi:'法国', pinyin:'fǎ guó', meaning:'프랑스', note:'나라 이름이에요.'},
+      {hanzi:'德国', pinyin:'dé guó', meaning:'독일', note:'나라 이름이에요.'},
+      {hanzi:'我是○○人', pinyin:'wǒ shì ○○ rén', meaning:'나는 ○○ 사람이야', note:'국적을 말할 수 있어요.'},
+      {hanzi:'狗', pinyin:'gǒu', meaning:'강아지', note:'동물 이름이에요.'},
+      {hanzi:'鸭', pinyin:'yā', meaning:'오리', note:'동물 이름이에요.'},
+      {hanzi:'猫', pinyin:'māo', meaning:'고양이', note:'동물 이름이에요.'},
+      {hanzi:'牛', pinyin:'niú', meaning:'소', note:'동물 이름이에요.'},
+      {hanzi:'鸡', pinyin:'jī', meaning:'닭', note:'동물 이름이에요.'},
+      {hanzi:'老虎', pinyin:'lǎohǔ', meaning:'호랑이', note:'동물 이름이에요.'},
+      {hanzi:'猪', pinyin:'zhū', meaning:'돼지', note:'동물 이름이에요.'},
+      {hanzi:'羊', pinyin:'yáng', meaning:'양', note:'동물 이름이에요.'},
+      {hanzi:'你家养什么动物？', pinyin:'nǐ jiā yǎng shénme dòngwù?', meaning:'너희 집에 어떤 동물 키우니?', note:'동물을 물어봐요.'},
+      {hanzi:'我家养○○', pinyin:'wǒ jiā yǎng ○○', meaning:'우리 집에 ○○동물 키워', note:'키우는 동물을 말해요.'}
+    ]},
+    '8월': {topic:'인사 · 소개', items:[
+      {hanzi:'你好', pinyin:'nǐ hǎo', meaning:'안녕', note:'친구에게 인사해요.'},
+      {hanzi:'您好', pinyin:'nín hǎo', meaning:'안녕하세요', note:'공손한 인사예요.'},
+      {hanzi:'大家好', pinyin:'dàjiā hǎo', meaning:'여러분 안녕', note:'여럿에게 하는 인사예요.'},
+      {hanzi:'老师好', pinyin:'lǎoshī hǎo', meaning:'선생님 안녕하세요', note:'선생님께 인사해요.'},
+      {hanzi:'谢谢', pinyin:'xièxie', meaning:'감사합니다', note:'고마움을 말해요.'},
+      {hanzi:'对不起', pinyin:'duìbuqǐ', meaning:'미안합니다', note:'사과할 때 써요.'},
+      {hanzi:'不客气', pinyin:'búkèqi', meaning:'별말씀을요', note:'감사 인사에 답해요.'},
+      {hanzi:'没关系', pinyin:'méiguānxi', meaning:'괜찮습니다', note:'사과를 받아줄 때 써요.'},
+      {hanzi:'你叫什么名字？', pinyin:'nǐ jiào shénme míngzi?', meaning:'너 이름이 뭐니?', note:'이름을 물어보는 표현이에요.'},
+      {hanzi:'我叫○○○', pinyin:'wǒ jiào ○○○', meaning:'내 이름은 ○○○야', note:'자기소개를 할 수 있어요.'}
+    ]},
+    '9월': {topic:'숫자 · 요일 · 나이', items:[
+      {hanzi:'一~一百', pinyin:'yī ~ yì bǎi', meaning:'숫자 1부터 100까지', note:'1~10은 한자로도 써 봐요.'},
+      {hanzi:'今天几月几号？', pinyin:'jīn tiān jǐ yuè jǐ hào?', meaning:'오늘은 몇 월 며칠이에요?', note:'날짜를 묻는 표현이에요.'},
+      {hanzi:'今天○月○号', pinyin:'jīn tiān ○ yuè ○ hào', meaning:'오늘은 ○월 ○일이야', note:'날짜를 말하는 표현이에요.'},
+      {hanzi:'星期', pinyin:'xīngqī', meaning:'요일 말하기', note:'요일을 말해 봐요.'},
+      {hanzi:'你几岁？/ 你多大？', pinyin:'nǐ jǐ suì? / nǐ duō dà?', meaning:'너는 몇 살이니?', note:'나이를 묻는 표현이에요.'},
+      {hanzi:'我○○岁', pinyin:'wǒ ○○ suì', meaning:'나는 ○○살이야', note:'나이를 말해 봐요.'}
+    ]},
+    '10월': {topic:'가족 · 과일', items:[
+      {hanzi:'爷爷', pinyin:'yéye', meaning:'할아버지', note:'가족 이름이에요.'},
+      {hanzi:'奶奶', pinyin:'nǎinai', meaning:'할머니', note:'가족 이름이에요.'},
+      {hanzi:'爸爸', pinyin:'bàba', meaning:'아빠', note:'가족 이름이에요.'},
+      {hanzi:'妈妈', pinyin:'māma', meaning:'엄마', note:'가족 이름이에요.'},
+      {hanzi:'哥哥', pinyin:'gēge', meaning:'형, 오빠', note:'가족 이름이에요.'},
+      {hanzi:'姐姐', pinyin:'jiějie', meaning:'누나, 언니', note:'가족 이름이에요.'},
+      {hanzi:'弟弟', pinyin:'dìdi', meaning:'남동생', note:'가족 이름이에요.'},
+      {hanzi:'妹妹', pinyin:'mèimei', meaning:'여동생', note:'가족 이름이에요.'},
+      {hanzi:'你家有几口人？', pinyin:'nǐ jiā yǒu jǐ kǒu rén?', meaning:'너희 가족은 몇 명이니?', note:'가족 수를 물어봐요.'},
+      {hanzi:'我家有○口人', pinyin:'wǒ jiā yǒu ○ kǒu rén', meaning:'우리 가족은 ○명 이야', note:'가족 수를 말해요.'},
+      {hanzi:'苹果', pinyin:'píng guǒ', meaning:'사과', note:'과일 이름이에요.'},
+      {hanzi:'香蕉', pinyin:'xiāng jiāo', meaning:'바나나', note:'과일 이름이에요.'},
+      {hanzi:'橙子', pinyin:'chéng zi', meaning:'오렌지', note:'과일 이름이에요.'},
+      {hanzi:'草莓', pinyin:'cǎo méi', meaning:'딸기', note:'과일 이름이에요.'},
+      {hanzi:'葡萄', pinyin:'pú táo', meaning:'포도', note:'과일 이름이에요.'},
+      {hanzi:'西瓜', pinyin:'xī guā', meaning:'수박', note:'과일 이름이에요.'},
+      {hanzi:'梨', pinyin:'lí', meaning:'배', note:'과일 이름이에요.'},
+      {hanzi:'桃子', pinyin:'táo zi', meaning:'복숭아', note:'과일 이름이에요.'},
+      {hanzi:'菠萝', pinyin:'bōluó', meaning:'파인애플', note:'과일 이름이에요.'},
+      {hanzi:'你喜欢什么水果？', pinyin:'nǐ xǐhuan shénme shuǐguǒ?', meaning:'너 어떤 과일 좋아하니?', note:'좋아하는 과일을 물어봐요.'},
+      {hanzi:'我喜欢○○', pinyin:'wǒ xǐhuan ○○', meaning:'나는 ○○과일 좋아해', note:'좋아하는 과일을 말해요.'}
+    ]},
+    '11월': {topic:'색깔 · 신체', items:[
+      {hanzi:'红色', pinyin:'hóng sè', meaning:'빨간색', note:'색깔 이름이에요.'},
+      {hanzi:'蓝色', pinyin:'lán sè', meaning:'파란색', note:'색깔 이름이에요.'},
+      {hanzi:'黄色', pinyin:'huáng sè', meaning:'노란색', note:'색깔 이름이에요.'},
+      {hanzi:'绿色', pinyin:'lǜ sè', meaning:'초록색', note:'색깔 이름이에요.'},
+      {hanzi:'紫色', pinyin:'zǐ sè', meaning:'보라색', note:'색깔 이름이에요.'},
+      {hanzi:'黑色', pinyin:'hēi sè', meaning:'검은색', note:'색깔 이름이에요.'},
+      {hanzi:'白色', pinyin:'bái sè', meaning:'흰색', note:'색깔 이름이에요.'},
+      {hanzi:'你喜欢什么颜色？', pinyin:'nǐ xǐhuan shénme yánsè?', meaning:'너 어떤 색깔 좋아하니?', note:'좋아하는 색을 물어봐요.'},
+      {hanzi:'我喜欢○○', pinyin:'wǒ xǐhuan ○○', meaning:'나는 ○○색깔 좋아해', note:'좋아하는 색을 말해요.'},
+      {hanzi:'头', pinyin:'tóu', meaning:'머리', note:'몸 이름이에요.'},
+      {hanzi:'眼睛', pinyin:'yǎn jing', meaning:'눈', note:'몸 이름이에요.'},
+      {hanzi:'鼻子', pinyin:'bí zi', meaning:'코', note:'몸 이름이에요.'},
+      {hanzi:'嘴', pinyin:'zuǐ', meaning:'입', note:'몸 이름이에요.'},
+      {hanzi:'耳朵', pinyin:'ěr duo', meaning:'귀', note:'몸 이름이에요.'},
+      {hanzi:'肚子', pinyin:'dùzi', meaning:'배', note:'몸 이름이에요.'},
+      {hanzi:'牙', pinyin:'yá', meaning:'이빨', note:'몸 이름이에요.'},
+      {hanzi:'嗓子', pinyin:'sǎngzi', meaning:'목구멍', note:'몸 이름이에요.'},
+      {hanzi:'我○○疼', pinyin:'wǒ ○○ téng', meaning:'나는 ○○가 아파요', note:'아픈 곳을 말할 수 있어요.'}
+    ]},
+    '12월': {topic:'나라 · 동물', items:[
+      {hanzi:'中国', pinyin:'zhōng guó', meaning:'중국', note:'나라 이름이에요.'},
+      {hanzi:'韩国', pinyin:'hán guó', meaning:'한국', note:'나라 이름이에요.'},
+      {hanzi:'美国', pinyin:'měi guó', meaning:'미국', note:'나라 이름이에요.'},
+      {hanzi:'英国', pinyin:'yīng guó', meaning:'영국', note:'나라 이름이에요.'},
+      {hanzi:'澳大利亚', pinyin:'àodàlìyà', meaning:'호주', note:'나라 이름이에요.'},
+      {hanzi:'意大利', pinyin:'yìdàlì', meaning:'이탈리아', note:'나라 이름이에요.'},
+      {hanzi:'法国', pinyin:'fǎ guó', meaning:'프랑스', note:'나라 이름이에요.'},
+      {hanzi:'德国', pinyin:'dé guó', meaning:'독일', note:'나라 이름이에요.'},
+      {hanzi:'我是○○人', pinyin:'wǒ shì ○○ rén', meaning:'나는 ○○ 사람이야', note:'국적을 말할 수 있어요.'},
+      {hanzi:'狗', pinyin:'gǒu', meaning:'강아지', note:'동물 이름이에요.'},
+      {hanzi:'鸭', pinyin:'yā', meaning:'오리', note:'동물 이름이에요.'},
+      {hanzi:'猫', pinyin:'māo', meaning:'고양이', note:'동물 이름이에요.'},
+      {hanzi:'牛', pinyin:'niú', meaning:'소', note:'동물 이름이에요.'},
+      {hanzi:'鸡', pinyin:'jī', meaning:'닭', note:'동물 이름이에요.'},
+      {hanzi:'老虎', pinyin:'lǎohǔ', meaning:'호랑이', note:'동물 이름이에요.'},
+      {hanzi:'猪', pinyin:'zhū', meaning:'돼지', note:'동물 이름이에요.'},
+      {hanzi:'羊', pinyin:'yáng', meaning:'양', note:'동물 이름이에요.'},
+      {hanzi:'你家养什么动物？', pinyin:'nǐ jiā yǎng shénme dòngwù?', meaning:'너희 집에 어떤 동물 키우니?', note:'동물을 물어봐요.'},
+      {hanzi:'我家养○○', pinyin:'wǒ jiā yǎng ○○', meaning:'우리 집에 ○○동물 키워', note:'키우는 동물을 말해요.'}
+    ]}
+  },
+  semester1:['3월','4월','5월','6월','7월'],
+  semester2:['8월','9월','10월','11월','12월']
+};
+for(let g=3; g<=6; g++) DATA[g] = JSON.parse(JSON.stringify(upperCommon));
+
+const state = {
+  grade:1,
+  mode:'study',
+  range:'8월',
+  lang:'ko',
+  studyIndex:0,
+  quiz:{items:[], index:0, score:0, shuffled:false, answered:false},
+  golden:{items:[], index:0, score:0, lives:3, ended:false}
+};
+
+const gradeRow = document.getElementById('gradeRow');
+const modeRow = document.getElementById('modeRow');
+const rangeRow = document.getElementById('rangeRow');
+const rangeStatus = document.getElementById('rangeStatus');
+const modeHelp = document.getElementById('modeHelp');
+const themeBadge = document.getElementById('themeBadge');
+const selectionBadge = document.getElementById('selectionBadge');
+const langTabs = document.getElementById('langTabs');
+
+function gloss(text){ return (GLOSS[state.lang] && GLOSS[state.lang][text]) || text; }
+function shuffle(arr){ return arr.slice().sort(()=>Math.random()-0.5); }
+function setTheme(){
+  const t = THEMES[state.grade];
+  document.documentElement.style.setProperty('--accent', t.accent);
+  document.documentElement.style.setProperty('--accent-soft', t.soft);
+  document.documentElement.style.setProperty('--accent-strong', t.strong);
+  themeBadge.textContent = t.name;
+}
+function getGradeData(){ return DATA[state.grade]; }
+function getRanges(){
+  const gd = getGradeData();
+  const monthKeys = Object.keys(gd.months);
+  return [
+    ...monthKeys.map(m=>({key:m,label:m,enabled:true,type:'month'})),
+    {key:'semester1',label:'1학기 모아보기',enabled:gd.semester1.length>0,type:'bundle'},
+    {key:'semester2',label:'2학기 모아보기',enabled:gd.semester2.length>0,type:'bundle'}
+  ];
+}
+function getCurrentItems(){
+  const gd = getGradeData();
+  if (state.range === 'semester1') return gd.semester1.flatMap(m => gd.months[m].items.map(item=>({...item, month:m, topic:gd.months[m].topic})));
+  if (state.range === 'semester2') return gd.semester2.flatMap(m => gd.months[m].items.map(item=>({...item, month:m, topic:gd.months[m].topic})));
+  const block = gd.months[state.range];
+  return block.items.map(item=>({...item, month:state.range, topic:block.topic}));
+}
+function ensureRange(){
+  const ranges = getRanges().filter(r=>r.enabled);
+  if (!ranges.some(r=>r.key===state.range)) state.range = ranges[0].key;
+}
+function renderGrades(){
+  gradeRow.innerHTML='';
+  for(let g=1; g<=6; g++){
+    const btn=document.createElement('button');
+    btn.className='grade-btn'+(state.grade===g?' active':'');
+    btn.textContent=`${g}학년`;
+    btn.onclick=()=>{ state.grade=g; setTheme(); ensureRange(); state.studyIndex=0; resetQuiz(); resetGolden(); renderAll(); };
+    gradeRow.appendChild(btn);
+  }
+}
+function renderModes(){
+  [...modeRow.querySelectorAll('.mode-btn')].forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.mode===state.mode);
+    btn.onclick=()=>{ state.mode=btn.dataset.mode; if(state.mode==='quiz') resetQuiz(); if(state.mode==='golden') resetGolden(); renderAll(); };
+  });
+  const helps={study:'낱말과 표현을 차례대로 익혀 보세요.', quiz:'뜻을 보고 고르는 연습문제를 풀어 보세요.', golden:'학기 범위를 선택해 골든벨 형식으로 도전해 보세요.'};
+  modeHelp.textContent = helps[state.mode];
+}
+function renderRanges(){
+  const ranges=getRanges();
+  rangeRow.innerHTML='';
+  ranges.forEach(r=>{
+    const btn=document.createElement('button');
+    btn.className='chip'+(state.range===r.key?' active':'')+(r.enabled?'':' dim');
+    btn.textContent=r.label;
+    if(r.enabled) btn.onclick=()=>{ state.range=r.key; state.studyIndex=0; resetQuiz(); resetGolden(); renderAll(); };
+    rangeRow.appendChild(btn);
+  });
+  const count=getCurrentItems().length;
+  let label='';
+  if(state.range==='semester1') label='1학기 전체 범위를 한 번에 볼 수 있어요.';
+  else if(state.range==='semester2') label='2학기 전체 범위를 한 번에 볼 수 있어요.';
+  else label=`${state.range} ${getGradeData().months[state.range].topic} 내용을 볼 수 있어요.`;
+  rangeStatus.textContent = `${label} 현재 ${count}개 항목이 준비되어 있습니다.`;
+}
+function renderLangTabs(){
+  langTabs.innerHTML='';
+  [['ko','한국어'],['vi','베트남어'],['ru','러시아어']].forEach(([key,label])=>{
+    const b=document.createElement('button');
+    b.className='lang-btn'+(state.lang===key?' active':'');
+    b.textContent=label;
+    b.onclick=()=>{ state.lang=key; renderAll(); };
+    langTabs.appendChild(b);
+  });
+}
+function updateHeader(){
+  const rangeLabel = state.range==='semester1' ? '1학기 모아보기' : state.range==='semester2' ? '2학기 모아보기' : state.range;
+  const modeLabel = state.mode==='study' ? '배우기' : state.mode==='quiz' ? '연습문제' : '골든벨';
+  selectionBadge.textContent = `${modeLabel} · ${rangeLabel}`;
+}
+function renderStudy(){
+  document.getElementById('studyPanel').classList.toggle('hidden', state.mode!=='study');
+  if(state.mode!=='study') return;
+  const items=getCurrentItems();
+  if(state.studyIndex>=items.length) state.studyIndex=0;
+  const item=items[state.studyIndex];
+  document.getElementById('studyMonth').textContent=`${item.month} · ${item.topic}`;
+  document.getElementById('studyHanzi').textContent=item.hanzi;
+  document.getElementById('studyPinyin').textContent=item.pinyin;
+  document.getElementById('studyMeaning').textContent=gloss(item.meaning);
+  document.getElementById('studySubMeaning').textContent=item.note;
+  document.getElementById('studyCounter').textContent=`${state.studyIndex+1} / ${items.length}`;
+}
+function speak(text){
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='zh-CN';
+  u.rate=.85;
+  window.speechSynthesis.speak(u);
+}
+function resetQuiz(){
+  state.quiz={items:buildQuizItems(getCurrentItems()), index:0, score:0, shuffled:false, answered:false};
+}
+function buildQuizItems(items){
+  return items.map(item=>{
+    const pool = [...new Set(items.map(x=>x.meaning).filter(m=>m!==item.meaning))];
+    const wrong = shuffle(pool).slice(0,3);
+    return { ...item, options: shuffle([item.meaning, ...wrong]) };
+  });
+}
+function renderQuiz(){
+  const panel=document.getElementById('quizPanel');
+  panel.classList.toggle('hidden', state.mode!=='quiz');
+  if(state.mode!=='quiz') return;
+  if(!state.quiz.items.length) resetQuiz();
+  const q=state.quiz.items[state.quiz.index];
+  if(!q){
+    panel.innerHTML=`<div class="result-box"><h3>연습문제 끝!</h3><div class="result-score">${state.quiz.score} / ${state.quiz.items.length}</div><div class="result-text">잘했어요. 다시 시작하면 같은 범위를 새롭게 연습할 수 있어요.</div><div class="action-row" style="margin-top:14px"><button class="primary-btn" onclick="resetQuiz(); renderAll();">다시 시작</button></div></div>`;
+    return;
+  }
+  panel.innerHTML=`
+    <div class="quiz-wrap">
+      <div class="topline"><span id="quizLabel">${state.quiz.index+1} / ${state.quiz.items.length} 문제</span><span id="quizScore">점수 ${state.quiz.score}</span></div>
+      <div class="progress"><div class="bar" id="quizBar" style="width:${(state.quiz.index/state.quiz.items.length)*100}%"></div></div>
+      <div class="action-row" style="margin-bottom:12px">
+        <button class="ghost-btn" id="shuffleBtn">🔀 보기 섞기</button>
+        <button class="ghost-btn" id="restartQuizBtn">다시 시작</button>
+      </div>
+      <div class="question-card">
+        <div class="q-label">문제 ${state.quiz.index+1}</div>
+        <div class="q-main">${q.hanzi}</div>
+        <div class="q-sub">${q.pinyin}<br>알맞은 뜻을 고르세요.</div>
+        <div class="option-grid" id="optionGrid"></div>
+        <div class="feedback" id="quizFeedback"></div>
+      </div>
+    </div>`;
+  document.getElementById('shuffleBtn').onclick=()=>{ q.options=shuffle(q.options); renderQuiz(); };
+  document.getElementById('restartQuizBtn').onclick=()=>{ resetQuiz(); renderAll(); };
+  const grid=document.getElementById('optionGrid');
+  q.options.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.textContent=gloss(opt);
+    btn.onclick=()=>answerQuiz(btn,opt,q.meaning);
+    grid.appendChild(btn);
+  });
+}
+function answerQuiz(btn,selected,answer){
+  const fb=document.getElementById('quizFeedback');
+  const buttons=[...document.querySelectorAll('#optionGrid .option-btn')];
+  buttons.forEach(b=>b.disabled=true);
+  buttons.forEach(b=>{ if(b.textContent===gloss(answer)) b.classList.add('correct'); });
+  if(selected===answer){ state.quiz.score++; btn.classList.add('correct'); fb.className='feedback show ok'; fb.textContent='정답입니다!'; }
+  else { btn.classList.add('wrong'); fb.className='feedback show bad'; fb.textContent=`정답은 ${gloss(answer)} 입니다.`; }
+  setTimeout(()=>{ state.quiz.index++; renderQuiz(); }, 900);
+}
+function resetGolden(){
+  const base = getCurrentItems();
+  const allowed = (state.range==='semester1' || state.range==='semester2') ? base : [];
+  state.golden={items:buildQuizItems(allowed), index:0, score:0, lives:3, ended:false};
+}
+function renderLives(){ return '❤️'.repeat(state.golden.lives) + '🖤'.repeat(Math.max(0,3-state.golden.lives)); }
+function renderGolden(){
+  const panel=document.getElementById('goldenPanel');
+  panel.classList.toggle('hidden', state.mode!=='golden');
+  if(state.mode!=='golden') return;
+  if(!(state.range==='semester1' || state.range==='semester2')){
+    panel.innerHTML=`<div class="golden-wrap"><div class="golden-stage"><div class="gold-title">골든벨 도전</div><div class="gold-sub">골든벨은 <strong>1학기 모아보기</strong> 또는 <strong>2학기 모아보기</strong>에서만 열립니다.</div></div></div>`;
+    return;
+  }
+  if(!state.golden.items.length) resetGolden();
+  const q=state.golden.items[state.golden.index];
+  if(state.golden.ended || !q){
+    const success = state.golden.lives>0;
+    panel.innerHTML=`<div class="golden-wrap"><div class="golden-stage"><div class="gold-title">${success?'골든벨 성공! 🔔':'도전 종료'}</div><div class="gold-sub">${success?'끝까지 살아남았어요. 정말 잘했어요!':'다시 도전하면 더 멀리 갈 수 있어요.'}</div><div class="result-score">${state.golden.score} / ${state.golden.items.length}</div><div class="life" style="margin:14px 0">${renderLives()}</div><div class="action-row"><button class="primary-btn" onclick="resetGolden(); renderAll();">다시 도전</button></div></div></div>`;
+    return;
+  }
+  panel.innerHTML=`
+    <div class="golden-wrap">
+      <div class="golden-stage">
+        <div class="gold-title">골든벨 도전</div>
+        <div class="gold-sub">${state.range==='semester1'?'1학기':'2학기'} 전체 범위에서 문제가 나와요. 3번까지 도전할 수 있습니다.</div>
+        <div class="big-round">ROUND ${state.golden.index+1}</div>
+        <div class="life">${renderLives()}</div>
+        <div class="question-card" style="margin-top:8px">
+          <div class="q-label">골든벨 문제 ${state.golden.index+1}</div>
+          <div class="q-main">${q.hanzi}</div>
+          <div class="q-sub">${q.pinyin}<br>뜻을 고르세요.</div>
+          <div class="option-grid" id="goldOptions"></div>
+          <div class="feedback" id="goldFeedback"></div>
+        </div>
+        <div class="action-row" style="margin-top:12px"><button class="ghost-btn" id="goldRestartBtn">다시 도전</button></div>
+      </div>
+    </div>`;
+  document.getElementById('goldRestartBtn').onclick=()=>{ resetGolden(); renderAll(); };
+  const grid=document.getElementById('goldOptions');
+  q.options.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.textContent=gloss(opt);
+    btn.onclick=()=>answerGolden(btn,opt,q.meaning);
+    grid.appendChild(btn);
+  });
+}
+function answerGolden(btn,selected,answer){
+  const fb=document.getElementById('goldFeedback');
+  const buttons=[...document.querySelectorAll('#goldOptions .option-btn')];
+  buttons.forEach(b=>b.disabled=true);
+  buttons.forEach(b=>{ if(b.textContent===gloss(answer)) b.classList.add('correct'); });
+  if(selected===answer){ state.golden.score++; btn.classList.add('correct'); fb.className='feedback show ok'; fb.textContent='정답! 다음 문제로 갑니다.'; }
+  else { state.golden.lives--; btn.classList.add('wrong'); fb.className='feedback show bad'; fb.textContent=`아쉬워요. 정답은 ${gloss(answer)} 입니다.`; }
+  setTimeout(()=>{
+    state.golden.index++;
+    if(state.golden.lives<=0 || state.golden.index>=state.golden.items.length) state.golden.ended=true;
+    renderGolden();
+  }, 1000);
+}
+function renderPanels(){
+  document.getElementById('studyPanel').classList.toggle('hidden', state.mode!=='study');
+  document.getElementById('quizPanel').classList.toggle('hidden', state.mode!=='quiz');
+  document.getElementById('goldenPanel').classList.toggle('hidden', state.mode!=='golden');
+}
+function renderAll(){
+  setTheme(); ensureRange(); updateHeader(); renderGrades(); renderModes(); renderRanges(); renderLangTabs(); renderPanels(); renderStudy(); renderQuiz(); renderGolden();
+}
+
+document.getElementById('speakBtn').onclick=()=>{ const item=getCurrentItems()[state.studyIndex]; speak(item.hanzi); };
+document.getElementById('prevBtn').onclick=()=>{ const items=getCurrentItems(); state.studyIndex=(state.studyIndex-1+items.length)%items.length; renderStudy(); };
+document.getElementById('nextBtn').onclick=()=>{ const items=getCurrentItems(); state.studyIndex=(state.studyIndex+1)%items.length; renderStudy(); };
+
+renderAll();
+</script>
+</body>
+</html>
